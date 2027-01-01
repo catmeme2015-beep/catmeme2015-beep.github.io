@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kards二创</title>
+<!--
+设计判断：
+1. 视觉锚点：游戏门户风——用户指定参照「老谋游戏」页面：深紫夜色底 + 橙黄大标题 + 彩色圆角按钮 + 大游戏卡。
+2. 主色相来源：深紫夜空底（约 265°），强调色取自街机霓虹的橙黄与三原色按钮。
+3. 色系：--bg1/--bg2 深紫两档明度做页面底与换底；--card 卡片紫；--gold 橙黄标题与主按钮；--red/--blue/--purple 三个按钮色；--text/--muted 文字两档。
+4. 底色节奏：主底为深紫渐变；游戏卡内部用更深一档的紫，同色相邻明度。
+5. 封面：无图封面，超尺度标题锁合——站名大字 + 红色副标徽章，第一屏可见。
+6. 编辑标记：像素方块小符号，用于分区眉标。
+所有「待补充」位置等待用户提供：站名、按钮链接、游戏名、截图、数据、介绍、标签、开始游戏链接。
+-->
+<style>
+  :root {
+    --bg1: #2b1a4e;
+    --bg2: #160d2e;
+    --card: #241540;
+    --card-deep: #1c0f34;
+    --gold: #ffcf4d;
+    --gold-deep: #ff9d2e;
+    --outline: #5a2d0c;
+    --red: #e8452e;
+    --blue: #3aa0f0;
+    --yellow: #f7c948;
+    --purple: #a55bf0;
+    --text: #f3ecff;
+    --muted: #b9a8dd;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html {
+    background-color: var(--bg2);
+    background-image: linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 60%);
+    background-attachment: fixed;
+  }
+  body {
+    margin: 0;
+    color: var(--text);
+    font-family: "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 560px;
+    margin: 0 auto;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  /* 顶部公告条 */
+  .notice {
+    background: linear-gradient(90deg, #ff7a3d, #e8452e);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    padding: 9px 12px;
+    letter-spacing: 0.05em;
+  }
+
+  /* 站名封面 */
+  .hero { text-align: center; padding: 40px 20px 8px; }
+  .hero h1 {
+    margin: 0;
+    font-size: clamp(52px, 15vw, 76px);
+    line-height: 1.1;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    color: var(--gold);
+    text-shadow:
+      -2px -2px 0 var(--outline), 2px -2px 0 var(--outline),
+      -2px 2px 0 var(--outline), 2px 2px 0 var(--outline),
+      0 5px 0 var(--outline), 0 8px 14px rgba(0,0,0,0.45);
+  }
+  .hero .badge {
+    display: inline-block;
+    margin-top: 16px;
+    background: var(--red);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    border: 3px solid #fff;
+    border-radius: 999px;
+    padding: 7px 22px;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.35);
+  }
+
+  /* 三个彩色按钮 */
+  .quick {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    padding-top: 26px;
+  }
+  .quick a {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    padding: 16px 4px;
+    border: 3px solid #fff;
+    border-radius: 18px;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.4);
+    text-shadow: 0 2px 3px rgba(0,0,0,0.35);
+  }
+  .quick .b-blue { background: var(--blue); }
+  .quick .b-gold { background: var(--yellow); }
+  .quick .b-purple { background: var(--purple); }
+  .quick a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .quick-note {
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    margin: 10px 0 0;
+  }
+
+  /* 游戏大卡 */
+  .game-card {
+    margin-top: 30px;
+    background: var(--card);
+    border-radius: 26px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+  }
+  .game-visual {
+    position: relative;
+    background: linear-gradient(180deg, #7ec8f8 0%, #c9ecff 100%);
+    padding: 26px 18px;
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+  }
+  .cover {
+    width: 100%;
+    display: block;
+    border: 4px solid #fff;
+    border-radius: 18px;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.25);
+  }
+  .phone {
+    width: 42%;
+    max-width: 170px;
+    aspect-ratio: 3 / 5;
+    background: linear-gradient(180deg, #9fd8fb, #5db2ef);
+    border: 4px solid #fff;
+    border-radius: 18px;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #1c4d7a;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+  }
+  .ver-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: var(--gold);
+    color: #5a2d0c;
+    font-size: 13px;
+    font-weight: 800;
+    border: 2px solid #fff;
+    border-radius: 999px;
+    padding: 4px 12px;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.3);
+  }
+  .game-body { padding: 22px 20px 26px; }
+  .game-body h2 {
+    margin: 0 0 10px;
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    color: var(--gold);
+    text-shadow: 0 3px 0 rgba(0,0,0,0.35);
+  }
+  .stats {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--gold);
+    margin: 0 0 14px;
+  }
+  .stats .dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: #4ade80;
+    flex: none;
+  }
+  .game-desc {
+    margin: 0 0 18px;
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--text);
+  }
+  .tags { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+  .tags span {
+    background: #3a2a5e;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 999px;
+    padding: 8px 16px;
+  }
+  .play-btn {
+    display: block;
+    width: 100%;
+    text-align: center;
+    text-decoration: none;
+    background: linear-gradient(180deg, var(--gold), var(--gold-deep));
+    color: #4a2408;
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 0.2em;
+    border: 3px solid #fff;
+    border-radius: 18px;
+    padding: 15px 0;
+    box-shadow: 0 6px 0 rgba(0,0,0,0.4);
+  }
+  .play-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .slot-note {
+    margin: 14px 0 0;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+  .slot-note b { color: var(--gold); font-weight: 700; }
+
+  /* 关于我 */
+  .about { padding-top: 40px; padding-bottom: 8px; }
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    letter-spacing: 0.3em;
+    color: var(--muted);
+    margin: 0 0 10px;
+  }
+  .about h2, .contact h2 {
+    margin: 0 0 12px;
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--gold);
+    text-shadow: 0 3px 0 rgba(0,0,0,0.35);
+  }
+  .about p { margin: 0 0 12px; font-size: 16px; line-height: 1.8; }
+  .about .slot, .contact .slot {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--muted);
+    border: 1px dashed #4a3a72;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-top: 14px;
+  }
+
+  .contact { padding-top: 36px; padding-bottom: 12px; }
+  .contact p { margin: 0 0 12px; font-size: 16px; line-height: 1.8; }
+  .qr-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    align-items: start;
+    margin-top: 16px;
+  }
+  .qr-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 10px 10px 12px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+  .qr-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+  }
+  .qr-card figcaption {
+    font-size: 14px;
+    font-weight: 800;
+    color: #4a2408;
+    margin-top: 8px;
+    letter-spacing: 0.1em;
+  }
+  @media (max-width: 340px) {
+    .qr-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  .qr-grid.single {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 260px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* 更新日志 */
+  .changelog { padding-top: 40px; padding-bottom: 8px; }
+  .changelog h2 {
+    margin: 0 0 18px;
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--gold);
+    text-shadow: 0 3px 0 rgba(0,0,0,0.35);
+  }
+  .log-list {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 18px;
+    border-left: 3px solid #3a2a5e;
+  }
+  .log-list li {
+    position: relative;
+    margin: 0 0 18px;
+    font-size: 16px;
+    line-height: 1.7;
+  }
+  .log-list li::before {
+    content: "";
+    position: absolute;
+    left: -24px;
+    top: 8px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 2px solid var(--bg2);
+  }
+  .log-list time {
+    display: block;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  /* 子页面视图：联系 / 支持 / 日志各自独立成页。
+     默认全部显示（脚本不可用时降级为单页长文）；脚本就绪后按当前页切换显示。 */
+  .page-view { min-height: 55vh; }
+  .page-view .wrap { padding-top: 4px; padding-bottom: 30px; }
+  .back-btn {
+    display: inline-block;
+    margin: 22px 0 10px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    padding: 10px 18px;
+    border: 1px solid #4a3a72;
+    border-radius: 999px;
+    background: var(--card);
+  }
+  .back-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+  footer {
+    margin-top: 28px;
+    border-top: 1px solid #3a2a5e;
+    padding: 22px 20px 36px;
+    font-size: 13px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero > * { animation: rise 0.7s ease both; }
+    .hero > *:nth-child(2) { animation-delay: 0.15s; }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  }
+
+  @media (min-width: 700px) {
+    .hero { padding-top: 70px; }
+    .hero h1 { font-size: 96px; }
+    .game-body h2 { font-size: 36px; }
+  }
+</style>
+</head>
+<body data-visualization-style="general-editorial">
+
+  <div class="notice">🎉 新游戏筹备中，敬请期待</div>
+
+  <!-- 主页视图 -->
+  <div id="view-home" data-page-view>
+  <!-- 站名封面 -->
+  <header class="hero">
+    <h1>Kards二创</h1>
+    <span class="badge">· 独立游戏小站 ·</span>
+  </header>
+
+  <main class="wrap">
+
+    <!-- 三个快捷按钮 -->
+    <nav class="quick" aria-label="快捷入口">
+      <a class="b-blue" href="#contact">联系我</a>
+      <a class="b-gold" href="#support">支持作者</a>
+      <a class="b-purple" href="#changelog">更新日志</a>
+    </nav>
+
+    <!-- 游戏大卡 -->
+    <article class="game-card">
+      <div class="game-visual">
+        <img class="cover" src="https://mdn.alipayobjects.com/asap_serivce/uri/file/as/upload_image_79e4715e77ec44e4bd236d67160a9a76.png" alt="美跳二十四槽 游戏封面">
+        <span class="ver-badge">测试版</span>
+      </div>
+      <div class="game-body">
+        <h2>美跳二十四槽</h2>
+        <p class="stats"><span class="dot" aria-hidden="true"></span>已有 2 人玩过 · 今日 2 局</p>
+        <p class="game-desc">（待补充：一两句游戏介绍——怎么玩、有什么好玩的，像参考图那样口语化一点更有味道。）</p>
+        <div class="tags">
+          <span>玩法标签</span>
+          <span>玩法标签</span>
+          <span>玩法标签</span>
+        </div>
+        <a class="play-btn" href="#">开始游戏</a>
+        <p class="slot-note"><b>待补充</b>：还差一张截图、介绍文案、玩法标签、开始游戏链接。发我一样我填一样。</p>
+      </div>
+    </article>
+
+    <!-- 关于我 -->
+    <section class="about">
+      <p class="kicker">
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="4" y="0" width="4" height="12" fill="#ffcf4d"/><rect x="0" y="4" width="12" height="4" fill="#ffcf4d"/></svg>
+        ABOUT
+      </p>
+      <h2>关于我</h2>
+      <p>KARDS玩家。</p>
+    </section>
+
+  </main>
+  </div>
+
+  <!-- 联系页面 -->
+  <section class="page-view contact" id="contact" data-page-view>
+    <div class="wrap">
+      <a class="back-btn" href="#home">‹ 返回主页</a>
+      <p class="kicker">
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="4" y="0" width="4" height="12" fill="#ffcf4d"/><rect x="0" y="4" width="12" height="4" fill="#ffcf4d"/></svg>
+        CONTACT
+      </p>
+      <h2>找到我</h2>
+      <p>想聊聊合作、试玩我的游戏，或者只是打个招呼，都欢迎。扫码加我：</p>
+      <div class="qr-grid">
+        <figure class="qr-card" data-image-unit data-image-state="available">
+          <div data-image-region>
+            <img src="https://mdn.alipayobjects.com/asap_serivce/uri/file/as/upload_image_e78b8e86f8404aa1ba4f97f0936cabb4.jpg" alt="QQ 联系二维码，扫码加好友"
+                 onerror="var u=this.closest('[data-image-unit]');if(u){u.setAttribute('data-image-state','unavailable');}var r=this.closest('[data-image-region]');if(r){r.remove();}">
+          </div>
+          <figcaption>QQ 扫码加好友</figcaption>
+        </figure>
+        <figure class="qr-card" data-image-unit data-image-state="available">
+          <div data-image-region>
+            <img src="https://mdn.alipayobjects.com/asap_serivce/uri/file/as/upload_image_fa7e1c05ddbd4cb38e14d0a35febf1f3.jpg" alt="微信联系二维码，扫码加好友"
+                 onerror="var u=this.closest('[data-image-unit]');if(u){u.setAttribute('data-image-state','unavailable');}var r=this.closest('[data-image-region]');if(r){r.remove();}">
+          </div>
+          <figcaption>微信扫码加好友</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 支持作者页面 -->
+  <section class="page-view contact" id="support" data-page-view>
+    <div class="wrap">
+      <a class="back-btn" href="#home">‹ 返回主页</a>
+      <p class="kicker">
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="4" y="0" width="4" height="12" fill="#ffcf4d"/><rect x="0" y="4" width="12" height="4" fill="#ffcf4d"/></svg>
+        SUPPORT
+      </p>
+      <h2>支持作者</h2>
+      <p>如果喜欢我的游戏，可以请我喝杯奶茶，攒点继续做游戏的动力。扫码赞赏，金额随意：</p>
+      <div class="qr-grid single">
+        <figure class="qr-card" data-image-unit data-image-state="available">
+          <div data-image-region>
+            <img src="https://mdn.alipayobjects.com/asap_serivce/uri/file/as/upload_image_2c92bfebf7244c00993d487252ea8941.jpg" alt="微信支付收款码，扫码赞赏"
+                 onerror="var u=this.closest('[data-image-unit]');if(u){u.setAttribute('data-image-state','unavailable');}var r=this.closest('[data-image-region]');if(r){r.remove();}">
+          </div>
+          <figcaption>微信支付扫码赞赏</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 更新日志页面 -->
+  <section class="page-view changelog" id="changelog" data-page-view>
+    <div class="wrap">
+      <a class="back-btn" href="#home">‹ 返回主页</a>
+      <p class="kicker">
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="4" y="0" width="4" height="12" fill="#ffcf4d"/><rect x="0" y="4" width="12" height="4" fill="#ffcf4d"/></svg>
+        CHANGELOG
+      </p>
+      <h2>更新日志</h2>
+      <ul class="log-list">
+        <li>
+          <time datetime="2026-12-29">2026年12月29日</time>
+          网站上线，页面搭建中，游戏资料随我更新。
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>© Kards二创 · 页面正在搭建中</footer>
+
+  <script>
+  (function () {
+    var bound = false;
+    function show(id) {
+      var views = document.querySelectorAll('[data-page-view]');
+      for (var i = 0; i < views.length; i++) {
+        var v = views[i];
+        var on = (v.id === 'view-home') ? (id === 'home') : (v.id === id);
+        v.style.display = on ? 'block' : 'none';
+      }
+      try { window.scrollTo(0, 0); } catch (err) {}
+    }
+    function bind() {
+      if (bound) return;
+      bound = true;
+      document.addEventListener('click', function (e) {
+        var t = e.target;
+        var a = t && t.closest ? t.closest('a[href^="#"]') : null;
+        if (!a) return;
+        var h = a.getAttribute('href') || '';
+        var id = h.length > 1 ? h.slice(1) : 'home';
+        if (id !== 'home' && !document.getElementById(id)) return;
+        e.preventDefault();
+        show(id);
+      });
+      show('home');
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bind);
+      window.addEventListener('load', bind);
+    } else {
+      bind();
+    }
+  })();
+  </script>
+
+</body>
+</html>
